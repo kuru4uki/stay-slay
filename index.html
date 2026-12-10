@@ -356,10 +356,12 @@
     { id: "design", title: "Дизайн", sub: "2 часа", min: "30 мин", icon: "layout", days: [1, 2, 3, 4, 5, 6], from: START, kind: "note" },
     { id: "read", title: "Чтение", sub: "минимум 2 страницы", icon: "book", days: ALL, from: START, kind: "pages" },
     { id: "workout", title: "Тренировка", sub: "на коврике дома", min: "10 минут", icon: "dumbbell", days: [1, 3, 5], from: WAVE2 },
-    { id: "english", title: "Английский", sub: "1 час занятий", min: "20 минут", icon: "globe", days: [2, 6], from: WAVE2 },
+    { id: "english", title: "Английский", sub: "1 час занятий", min: "20 минут", icon: "globe", days: [2, 6], from: WAVE2, changes: [{ from: "2026-12-10", days: [2, 4, 6] }] },
     { id: "plan", title: "План недели", sub: "20 минут", min: "коротко", icon: "calendar", days: [0], from: START, kind: "plan" }
   ];
-  const scheduled = (date) => TASKS.filter((t) => t.days.includes(dow(date)) && date >= t.from);
+  // расписание может меняться: берём последнюю версию, которая уже действовала в этот день
+  const daysFor = (t, date) => (t.changes || []).filter((c) => date >= c.from).reduce((d, c) => c.days, t.days);
+  const scheduled = (date) => TASKS.filter((t) => date >= t.from && (daysFor(t, date).includes(dow(date)) || (t.extra || []).includes(date)));
 
   // ---------- хранилище ----------
   const Store = {
